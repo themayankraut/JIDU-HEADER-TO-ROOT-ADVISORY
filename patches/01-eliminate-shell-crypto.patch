@@ -1,0 +1,36 @@
+--- a/usr/lib/lua/luci/model/jio/util.lua
++++ b/usr/lib/lua/luci/model/jio/util.lua
+@@ -10,6 +10,7 @@
+ local CONSTANTS = require("luci.model.jio.constants")
+ local MESSAGES = require("luci.model.jio.messages")
+ local nixio = require("nixio")
++local nixio_crypto = require("nixio.crypto")
+ 
+ module("luci.model.jio.util", package.seeall)
+ 
+@@ -862,14 +863,14 @@
+ function getUserHashedPasswordHistory(password, key)
+ 	-- if validtion fail return nil
+ 	if not password or not key or password == "" or key == "" then
+-        return nil
+-  end
+-
+-	local safePassword = luci.util.shellquote(password)
+-	local safeKey = luci.util.shellquote(key)
+-
+-	-- Generate the hash of the new password using the RSN for added security
+-	local command = string.format(CONSTANTS.CMD_OPENSSL_HASH_PASSWORD, safePassword, safeKey)
+-	local hashPassword = remove_newline(luci.sys.exec(command))
+-
+-	return hashPassword
++		return nil
++	end
++
++	-- SECURE: In-process HMAC calculation without spawning a subshell
++	local hmac = nixio_crypto.hmac("sha256", key)
++	if hmac then
++		hmac:update(password)
++		return hmac:final()
++	end
++	return nil
+ end

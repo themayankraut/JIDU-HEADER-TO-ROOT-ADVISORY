@@ -1,0 +1,40 @@
+--- a/usr/lib/lua/luci/wcontroller/index.lua
++++ b/usr/lib/lua/luci/wcontroller/index.lua
+@@ -617,9 +617,6 @@
+ 	local method = http.getenv("REQUEST_METHOD")
+ 	local path = http.getenv("REQUEST_URI")
+ 
+-	-- To support ONT based few methods
+-	-- Login, ForcedLogin, Change_Password
+-	local headerRequestMethod = http.getenv("HTTP_REQUESTMETHOD") or ""
+ 
+ 	if method == "GET" and path == "/WCGI/?dbglogs" then
+ 		--We are just supporting one download in GET request
+@@ -859,25 +856,6 @@
+ 		luci.http.status(400, "Bad Request.")
+ 		luci.http.write(json.encode(badRequest, true))
+ 		return
+-	elseif
+-		method == "POST"
+-		and path == "/WCGI"
+-		and headerRequestMethod ~= ""
+-		and (
+-			headerRequestMethod == "Login"
+-			or headerRequestMethod == "ForcedLogin"
+-			or headerRequestMethod == "Change_Password"
+-		)
+-	then
+-		jioUtil.logger("Header RequestMethod entered: " .. headerRequestMethod)
+-
+-		local headermethods = require("luci.wrequests.headermethods")
+-		local rawData = luci.http.content()
+-		local request = json.decode(rawData)
+-		local result = headermethods[headerRequestMethod](jioUtil.sanitizeHtml(jioUtil.trim(request)))
+-
+-		luci.http.prepare_content("application/json")
+-		luci.http.status(200, "OK")
+-		luci.http.write(json.encode(result, true))
+-		return
+ 	else
+ 		local badRequest = {
+ 			status = "ERROR",
