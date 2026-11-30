@@ -23,6 +23,15 @@ The vulnerability is composed of three interconnected flaws:
 
 ---
 
+## Important Notice & Testing Disclaimer
+
+> [!WARNING]
+> **Permitted Hardware Only:** Testing and verification of this advisory must **ONLY** be performed on personally owned hardware purchased legally through Jio's official retail channels.
+> 
+> **Do NOT** execute tests, payloads, or scans against hardware or customer-premises equipment (CPE/IDU/ODU) provided or leased by Jio for active **Jio AirFiber** connections. Testing on service-provider infrastructure violates ISP terms of service, telecommunications agreements, and legal statutes.
+
+---
+
 ## 2. Technical Vulnerability Descriptions
 
 ### Component 1: Hidden Header Routing (`luci/wcontroller/index.lua`)

@@ -16,6 +16,17 @@ The chain connects three distinct architectural and implementation weaknesses:
 
 ---
 
+> [!CAUTION]
+> **Legal Disclaimer & Strict Authorization Boundaries**
+>
+> This vulnerability research, documentation, and tooling is published strictly for defensive, educational, and authorized security auditing purposes.
+>
+> - **Permitted Testing Scope:** Any verification, auditing, or reproduction of these vulnerability findings must **ONLY** be performed on personally owned hardware purchased outright through Jio's authorized retail channels.
+> - **Strictly Prohibited Equipment:** **DO NOT** attempt to test, probe, or execute these scripts on any hardware, Customer Premises Equipment (CPE), or Indoor/Outdoor Units (IDU/ODU) provided or leased by Jio as part of an active **Jio AirFiber** subscriber connection or carrier infrastructure.
+> - Unauthorized testing on ISP-managed subscription hardware violates terms of service agreements and telecommunications regulations.
+
+---
+
 ## Repository Structure
 
 ```

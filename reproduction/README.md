@@ -6,6 +6,12 @@ This directory documents the verification protocols used during the security aud
 
 ## 1. Ethical & Safe Testing Protocols
 
+> [!CAUTION]
+> **Permitted Hardware Testing Scope**:
+> Testing must **ONLY** be conducted on personally owned devices purchased outright through Jio retail channels.
+> 
+> **NEVER** conduct testing, verification, or script execution on hardware, Customer Premises Equipment (CPE), or Indoor/Outdoor units provided or leased under an active **Jio AirFiber** subscription.
+
 During device security audits, non-destructive verification must always precede destructive testing:
 
 1. **Non-Destructive Protocol Verification (`poc-headermethod.ps1`):**
