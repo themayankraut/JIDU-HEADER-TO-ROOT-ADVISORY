@@ -1,6 +1,7 @@
 # Jio JIDU6411: Header-to-Root RCE Advisory & Exploit Analysis
 
 [![Security Audit](https://img.shields.io/badge/Security-Advisory-red.svg)](advisory/SECURITY-ADVISORY.md)
+[![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/License-PolyForm%20Strict%201.0.0-crimson.svg)](LICENSE.md)
 [![Vulnerabilities](https://img.shields.io/badge/CWE-78%20%7C%20CWE--288%20%7C%20CWE--287-orange.svg)](advisory/SECURITY-ADVISORY.md)
 [![Target](https://img.shields.io/badge/Target-Jio%20JIDU6411%20%28FW%206j11%203.2.6%29-blue.svg)](https://openwrt.org)
 
@@ -87,3 +88,20 @@ The chain connects three distinct architectural and implementation weaknesses:
 - For step-by-step code traces, see [docs/01-architecture-and-dispatch.md](docs/01-architecture-and-dispatch.md) and [docs/03-command-injection-deep-dive.md](docs/03-command-injection-deep-dive.md).
 - For vendor fix diffs, see [patches/](patches/).
 - For safe local behavioral reproduction, see [reproduction/mock_vulnerable_sink.py](reproduction/mock_vulnerable_sink.py).
+
+---
+
+## License & Intellectual Property Protection
+
+This repository, its research findings, vulnerability documentation, patches, and associated code are licensed under the **[PolyForm Strict License 1.0.0](LICENSE.md)**.
+
+### Permitted Uses:
+- **Personal and Educational Research:** Personal study, testing for public knowledge, and non-commercial security evaluation.
+- **Institutional Non-Commercial Use:** Academic institutions, non-profit security response teams, and public research bodies.
+
+### Explicit Prohibitions:
+- **No Redistribution:** You are **not** permitted to redistribute, re-host, mirror, or publish copies of this work.
+- **No Derivative Works:** You are **not** permitted to create modified versions, adapt, or build new public tools/scripts derived from this research.
+- **No Commercial Exploitation:** Commercial use, bundling into proprietary tools, monetized services, or commercial training without an explicit written license from the author is strictly prohibited.
+- **Mandatory Attribution:** Any authorized permitted use must preserve all copyright notices, authorship credits, and license terms.
+

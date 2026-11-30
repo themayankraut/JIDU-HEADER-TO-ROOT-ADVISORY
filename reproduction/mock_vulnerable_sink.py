@@ -2,6 +2,10 @@
 """
 mock_vulnerable_sink.py - Offline Vulnerability Mechanism Simulator
 
+Copyright (c) 2026. Licensed under PolyForm Strict License 1.0.0.
+All rights reserved. Redistribution, derivative works, and commercial use are prohibited.
+See LICENSE.md for complete terms.
+
 This script simulates the input validation, command formatting, and cryptographic
 remediation demonstrated in the Jio JIDU6411 audit. It runs entirely offline
 without network communication or subprocess execution.
