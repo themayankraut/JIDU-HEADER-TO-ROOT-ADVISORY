@@ -1,4 +1,4 @@
-# Jio JIDU6411 Security Advisory & Vulnerability Research
+# Jio JIDU6411: Header-to-Root RCE Advisory & Exploit Analysis
 
 [![Security Audit](https://img.shields.io/badge/Security-Advisory-red.svg)](advisory/SECURITY-ADVISORY.md)
 [![Vulnerabilities](https://img.shields.io/badge/CWE-78%20%7C%20CWE--288%20%7C%20CWE--287-orange.svg)](advisory/SECURITY-ADVISORY.md)
