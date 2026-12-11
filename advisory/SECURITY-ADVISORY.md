@@ -3,8 +3,8 @@
 **Advisory ID:** SECADV-2026-JIDU-001  
 **Title:** Chained Remote Root Command Execution via Alternate Header Routing & Insecure Password History Hashing  
 **Vendor:** Jio Platforms Limited / Reliance Jio  
-**Target:** Jio JIDU6411 (IDU) Router  
-**Affected Firmware:** Firmware version `6j11 3.2.6` (and earlier builds sharing the LuCI `wcontroller` package)  
+**Target:** Jio JIDU6J11 (6J11) and Jio JIDU6101 (6J01) IDU Routers  
+**Affected Firmware:** `JIO_JIDU6J11_R3.2.6` (`6j11 3.2.6`) — and earlier builds sharing the vulnerable LuCI `wcontroller` package. **The JIDU6101 `ARCNJIO_JIDU6101_R3.2.6` (`6j01 3.2.6`) exposes the same header surface but ships the root sink patched and is not exploitable via this chain.**  
 **Classification:** CWE-78 (OS Command Injection), CWE-288 (Alternate Path Authentication), CWE-287 (Improper Authentication)  
 **CVSS v3.1 Base Score:** 8.4 (High)  
 **CVSS v3.1 Vector:** `CVSS:3.1/AV:A/AC:L/PR:H/UI:N/S:C/C:H/I:H/A:H`  
@@ -14,12 +14,21 @@
 
 ## 1. Executive Summary
 
-A critical security vulnerability exists in the Jio JIDU6411 router firmware that allows an authenticated administrative user on the local network (LAN) to execute arbitrary operating system commands with superuser (`root`) privileges and enable permanent remote SSH management access.
+A critical security vulnerability exists in the Jio JIDU6J11 (6J11) router firmware that allows an authenticated administrative user on the local network (LAN) to execute arbitrary operating system commands with superuser (`root`) privileges and enable permanent remote SSH management access. The same header and session mechanics are present on the JIDU6101 (6J01), but that build ships the root sink patched.
 
 The vulnerability is composed of three interconnected flaws:
 1. **Alternate Header-Based Dispatch (CWE-288):** An undocumented routing mechanism inside `/usr/lib/lua/luci/wcontroller/index.lua` that responds to the `RequestMethod` HTTP header.
 2. **Arbitrary Session Eviction (CWE-287):** The `ForcedLogin` header method unconditionally terminates existing legitimate administrative sessions and issues fresh credentials.
 3. **OS Command Injection (CWE-78):** Insecure shell formatting inside `/usr/lib/lua/luci/model/jio/util.lua` during password history HMAC calculation, reachable via the `changeUserPassword` administrative JSON-RPC API.
+
+### 1.1 Model applicability
+
+| Model | SoC | Firmware | Header route | Root sink | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| JIDU6J11 (6J11) | Qualcomm IPQ9574 | `JIO_JIDU6J11_R3.2.6` | Present | Vulnerable | **Full root chain** |
+| JIDU6101 (6J01) | MediaTek MT7986a | `ARCNJIO_JIDU6101_R3.2.6` | Present | **Patched** | No root via this chain |
+
+On the 6J01, `luci.model.jio.session.setPassword` calls `luci.sys.user.setpasswd` rather than the vulnerable `os.execute` path, and the history helper is shell-quoted. Header authentication still succeeds and still issues a `uid`, but the injected `$(…)` is persisted literally. The advisory's severity therefore applies to the **6J11**; the 6J01 is documented as the fixed reference implementation. See `docs/06-model-compatibility.md`.
 
 ---
 
@@ -63,6 +72,8 @@ The vulnerability is composed of three interconnected flaws:
    - `Cc2$(killall${IFS}dropbear)` $\rightarrow$ Stops hung Dropbear instances.
    - `Dd3$(dropbear${IFS}-B)` $\rightarrow$ Spawns Dropbear SSH daemon in background mode.
 5. **Root Access:** Attacker connects to `192.168.31.1:22` over SSH as `root` without a password.
+
+> **6J01 note:** steps 1–3 succeed (the header route and token bridge are present), but step 4 does not execute on `ARCNJIO_JIDU6101_R3.2.6`; the sink is patched. The root shell in step 5 is a 6J11 outcome only.
 
 ---
 

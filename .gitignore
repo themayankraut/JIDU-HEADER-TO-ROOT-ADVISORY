@@ -1,5 +1,8 @@
+__pycache__/
+*.pyc
+bench_acs_cert.pem
+bench_acs_key.pem
+*.log
 build/
 dist/
 *.spec
-__pycache__/
-*.pyc

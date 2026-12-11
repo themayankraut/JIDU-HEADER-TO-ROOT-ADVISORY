@@ -1,13 +1,13 @@
-# Jio JIDU6411: Header-to-Root RCE Advisory & Exploit Analysis
+# Jio JIDU6J11 (6J11) & JIDU6101 (6J01): Header-to-Root RCE Advisory & Exploit Analysis
 
 [![Security Audit](https://img.shields.io/badge/Security-Advisory-red.svg)](advisory/SECURITY-ADVISORY.md)
 [![License: PolyForm Strict 1.0.0](https://img.shields.io/badge/License-PolyForm%20Strict%201.0.0-crimson.svg)](LICENSE.md)
 [![Vulnerabilities](https://img.shields.io/badge/CWE-78%20%7C%20CWE--288%20%7C%20CWE--287-orange.svg)](advisory/SECURITY-ADVISORY.md)
-[![Target](https://img.shields.io/badge/Target-Jio%20JIDU6411%20%28FW%206j11%203.2.6%29-blue.svg)](https://openwrt.org)
+[![Target](https://img.shields.io/badge/Target-Jio%20JIDU6J11%20%2F%20JIDU6101%20%28FW%206j11%20%2F%206j01%203.2.6%29-blue.svg)](https://openwrt.org)
 
 ## Overview
 
-This repository provides an in-depth security analysis and vulnerability advisory covering an unauthenticated/authenticated chained vulnerability in the **Jio JIDU6411 (IDU)** router firmware (`6j11 3.2.6`). 
+This repository provides an in-depth security analysis and vulnerability advisory covering an unauthenticated/authenticated chained vulnerability in the **Jio JIDU6J11 (6J11, Qualcomm)** router firmware (`6j11 3.2.6`). The same WebUI surface exists on the **Jio JIDU6101 (6J01, MediaTek)** (`ARCNJIO_JIDU6101_R3.2.6`), but the root sink is **patched** on that build; the model matrix and evidence are in [`docs/06-model-compatibility.md`](docs/06-model-compatibility.md).
 
 The chain connects three distinct architectural and implementation weaknesses:
 1. **Alternate Header-Based Routing (`HTTP_REQUESTMETHOD`)**: A hidden secondary REST API dispatched via HTTP request headers that handles administrative authentication and bypasses concurrent session restrictions (`ForcedLogin`).
@@ -39,7 +39,8 @@ The chain connects three distinct architectural and implementation weaknesses:
 │   ├── 02-session-management-and-tokens.md  # Session eviction (ForcedLogin) and RPC token bridge
 │   ├── 03-command-injection-deep-dive.md    # Source-level sink analysis: savePasswdHistory & shellquote failure
 │   ├── 04-exploit-chain-analysis.md         # End-to-end chain walk-through: header to root SSH
-│   └── 05-remediation-and-hardening.md      # Engineering mitigations, Lua native crypto, and input filters
+│   ├── 05-remediation-and-hardening.md      # Engineering mitigations, Lua native crypto, and input filters
+│   └── 06-model-compatibility.md            # 6J11 vs 6J01: shared surface, patched 6J01 sink
 ├── patches/
 │   ├── 01-eliminate-shell-crypto.patch      # Patch replacing luci.sys.exec OpenSSL with nixio.crypto
 │   ├── 02-remove-headermethod-dispatch.patch# Patch disabling unauthorized HTTP_REQUESTMETHOD routing
@@ -59,9 +60,22 @@ The chain connects three distinct architectural and implementation weaknesses:
 | **Finding 2** | CWE-287: Improper Authentication | `luci/wrequests/headermethods.lua` | `ForcedLogin` unconditionally invokes `sauth.kill(activeSession)` | Eviction of legitimate administrators and arbitrary session hijacking |
 | **Finding 3** | CWE-78: OS Command Injection | `luci/model/jio/util.lua` | String interpolation inside `CMD_OPENSSL_HASH_PASSWORD` template | Full unconstrained remote code execution as `root` |
 
+## Model Applicability
+
+| Model | SoC | Firmware | Header route | ForcedLogin bridge | Root sink (`savePasswdHistory`) | Result |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| JIDU6J11 (6J11) | Qualcomm IPQ9574 | `JIO_JIDU6J11_R3.2.6` | Present | Present | **Vulnerable** | Full root chain |
+| JIDU6101 (6J01) | MediaTek MT7986a | `ARCNJIO_JIDU6101_R3.2.6` | Present | Present | **Patched** | No root via this chain |
+
+The 6J01's `luci.model.jio.session.setPassword` uses `luci.sys.user.setpasswd` (not the vulnerable `os.execute` path), and its password-history helper is shell-quoted. An injected `$(…)` is therefore stored as a literal string and never evaluated. The header route still authenticates and returns a `uid`, but the subsequent `changeUserPassword` call does not execute a command.
+
+This repository's exploit is **6J11-only**. The 6J01 is covered here because the same WebUI surface is present and because it proves the two advisories are independent: the 6J01 is patched for this chain yet remains vulnerable to the TR-069 chain (SECADV-2026-JIDU-002). See [`docs/06-model-compatibility.md`](docs/06-model-compatibility.md).
+
 ---
 
 ## Exploit Flow Summary
+
+> The flow below is the **6J11** path. On the **6J01**, stages 1–2 succeed (header login and token bridge), but stage 3's `changeUserPassword` payload is stored literally because the sink is patched; no root shell results.
 
 ```
 [Attacker Request: POST /WCGI]
@@ -98,6 +112,7 @@ The chain connects three distinct architectural and implementation weaknesses:
 - For complete technical disclosure and scoring, see [advisory/SECURITY-ADVISORY.md](advisory/SECURITY-ADVISORY.md).
 - For step-by-step code traces, see [docs/01-architecture-and-dispatch.md](docs/01-architecture-and-dispatch.md) and [docs/03-command-injection-deep-dive.md](docs/03-command-injection-deep-dive.md).
 - For vendor fix diffs, see [patches/](patches/).
+- For the 6J11-vs-6J01 matrix and the patched 6J01 sink, see [docs/06-model-compatibility.md](docs/06-model-compatibility.md).
 - For safe local behavioral reproduction, see [reproduction/mock_vulnerable_sink.py](reproduction/mock_vulnerable_sink.py).
 
 ---

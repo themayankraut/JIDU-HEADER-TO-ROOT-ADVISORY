@@ -2,7 +2,7 @@
 
 ## 1. System Overview & The LuCI/uHTTPd Web Stack
 
-The Jio JIDU6411 router runs an OpenWrt-derived Linux distribution using `uhttpd` as its lightweight HTTP server. Dynamic endpoints are wired into LuCI (the standard OpenWrt Lua web framework).
+The Jio JIDU6J11 (6J11) router runs an OpenWrt-derived Linux distribution using `uhttpd` as its lightweight HTTP server. Dynamic endpoints are wired into LuCI (the standard OpenWrt Lua web framework). The JIDU6101 (6J01) uses the same web stack and endpoint layout.
 
 In standard OpenWrt deployments, administrative requests are routed through standard LuCI controller dispatchers (`luci.dispatcher.dispatch`). However, in this firmware, the vendor introduced a custom controller module located at `/usr/lib/lua/luci/wcontroller/index.lua` mounted at:
 ```
@@ -94,3 +94,9 @@ sequenceDiagram
 ```
 
 In the next document, [02-session-management-and-tokens.md](02-session-management-and-tokens.md), we explore how the session tokens are formed and why `ForcedLogin` allows evicting existing administrators.
+
+---
+
+## 4. Model note — JIDU6101 (6J01)
+
+The MediaTek 6J01 runs the same LuCI/uHTTPd shape and exposes the same `/WCGI` header dispatch: `RequestMethod: Login` authenticates and returns a composite `uid`, and the token/session bridge is intact. The difference is downstream — `luci.model.jio.session.setPassword` on the 6J01 uses `luci.sys.user.setpasswd` instead of the vulnerable `os.execute` construction, and the password-history helper is shell-quoted. The routing flaw (CWE-288) and the eviction flaw (CWE-287) are therefore still present on the 6J01; only the root sink (CWE-78) is fixed. See [06-model-compatibility.md](06-model-compatibility.md).

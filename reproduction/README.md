@@ -1,6 +1,6 @@
 # Reproduction & Verification Methodology
 
-This directory documents the verification protocols used during the security audit of the Jio JIDU6411 router and provides safe, offline demonstration tools.
+This directory documents the verification protocols used during the security audit of the Jio JIDU6J11 (6J11) and JIDU6101 (6J01) routers and provides safe, offline demonstration tools. The header chain is root-exploitable on the 6J11; the 6J01 shares the header surface but ships the root sink patched. See [`../docs/06-model-compatibility.md`](../docs/06-model-compatibility.md).
 
 ---
 

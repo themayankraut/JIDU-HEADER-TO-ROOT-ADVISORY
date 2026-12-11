@@ -161,3 +161,9 @@ Because `uhttpd` runs as `root` (UID 0), the command subshell spawned by `luci.s
 - **System Integrity:** Modification of `/etc/shadow`, `/etc/passwd`, `/etc/config/*`.
 - **Persistence:** Enabling of permanent daemon services (such as Dropbear SSH).
 - **Network Position:** Complete takeover of the gateway router, enabling traffic interception, DNS redirection, and LAN pivot attacks.
+
+---
+
+## 5. Model note — JIDU6101 (6J01) is patched at this sink
+
+The MediaTek 6J01 does **not** reproduce this command execution. Its session module calls the safe user API (`luci.sys.user.setpasswd`) and the history path uses shell quoting; the injected value is stored literally. The 6J01 therefore serves as a reference for the intended fix: remove shell construction from password handling rather than relying on a character blacklist. The routing and session-eviction findings still apply to the 6J01; only this root sink is remediated. See [06-model-compatibility.md](06-model-compatibility.md).

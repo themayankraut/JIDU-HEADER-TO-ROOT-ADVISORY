@@ -1,6 +1,6 @@
 # Remediation & Hardening Guide
 
-This document outlines the engineering steps necessary to remediate the vulnerabilities across the Jio JIDU6411 firmware codebase.
+This document outlines the engineering steps necessary to remediate the vulnerabilities across the Jio IDU firmware family (JIDU6J11 / 6J11 and JIDU6101 / 6J01).
 
 ---
 
@@ -102,3 +102,9 @@ end
 ### Solution
 1. Drop `uhttpd` privileges after socket binding to an unprivileged system user (e.g., `nobody` or `www-data`).
 2. Confine CGI / LuCI execution using Linux capabilities or `procd` jail sandboxing (`seccomp`, `namespaces`).
+
+---
+
+## 5. Model note — 6J01 already implements the core fix
+
+The MediaTek 6J01 build demonstrates that the vendor knows the correct pattern: `luci.model.jio.session.setPassword` uses `luci.sys.user.setpasswd` and the history helper is shell-quoted, so the `changeUserPassword` sink does not execute injected substitutions. The 6J11 build still contains the vulnerable construction. Remediation should port the 6J01 implementation to the 6J11 (and to any other build still using `CMD_OPENSSL_HASH_PASSWORD`), then apply the header-dispatch removal independently — the 6J01 still exposes the `HTTP_REQUESTMETHOD` route even though its root sink is fixed. See [06-model-compatibility.md](06-model-compatibility.md).
